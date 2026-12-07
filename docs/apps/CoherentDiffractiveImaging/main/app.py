@@ -14,7 +14,8 @@ ui.page_opts(fillable=True)
 axis_length = 1.3
 
 ICONS = {
-    "gear": fa.icon_svg("gear")
+    "gear": fa.icon_svg("gear"),
+    "info": fa.icon_svg("circle-info"),
 }
 
 with ui.sidebar(title="Settings"):
@@ -170,7 +171,9 @@ with ui.layout_column_wrap(width="600px"):
             with ui.popover(title="Settings"):
                 ICONS["gear"]
                 ui.input_numeric("dynamic_range", "Dynamic range", value=3.5, min=1, max=10, step=0.5)
-                ui.input_radio_buttons("pol_dir", "Polarization direction", {"Vertical": "vertical", "Horizontal": "horizontal"}, inline=True)
+                ui.input_radio_buttons("pol_dir", "Polarization direction", {"Vertical": "vertical (y)", "Horizontal": "horizontal (x)"}, inline=True)
+                ui.input_selectize("show_angles", "Show scattering angles", {angle: f"{angle}°" for angle in [5, 10, 15, 20, 25, 30, 45, 60, 90]},
+                                   selected=[10, 30, 45, 60, 90], multiple=True)
 
 
         @render_widget
@@ -178,19 +181,21 @@ with ui.layout_column_wrap(width="600px"):
             fig = go.Figure(go.Heatmap(colorscale=turbo_white_colorscale))
 
             color = 'white' if input.dark_mode() == "dark" else 'black'
-            for angle in [15, 30, 60, 90]:
-                radius_angle = np.sin(np.radians(angle))
-                fig.add_shape(type="circle", xref="x", yref="y",
-                              x0=-radius_angle, y0=-radius_angle, x1=radius_angle, y1=radius_angle,
-                              line=dict(color=color, width=1), fillcolor="rgba(0,0,0,0)",
-                              layer="above")
-                fig.add_annotation(
-                    x=radius_angle, y=0,
-                    text=f"{angle}°",
-                    showarrow=False,
-                    font=dict(color=color),
-                    xshift = 15,
-                )
+            angles = input.show_angles()
+            if angles:
+                for angle in angles:
+                    radius_angle = np.sin(np.radians(int(angle)))
+                    fig.add_shape(type="circle", xref="x", yref="y",
+                                  x0=-radius_angle, y0=-radius_angle, x1=radius_angle, y1=radius_angle,
+                                  line=dict(color=color, width=1), fillcolor="rgba(0,0,0,0)",
+                                  layer="above")
+                    fig.add_annotation(
+                        x=radius_angle, y=0,
+                        text=f"{int(angle)}°",
+                        showarrow=False,
+                        font=dict(color=color),
+                        xshift = 15,
+                    )
             fig.update_traces(
                 hoverinfo='skip'
             )
@@ -237,7 +242,7 @@ def get_density_func() -> Callable:
         rot_x, rot_y, rot_z = input.rot_x(), input.rot_y(), input.rot_z()
         def density_func(X, Y, Z) -> np.ndarray:
             resolution = X.shape[0]
-            density_array = stl_to_numpy(stl_datapath, resolution, np.radians(rot_x), np.radians(rot_y), np.radians(rot_z))
+            density_array = stl_to_numpy(stl_datapath, resolution, -np.radians(rot_z), -np.radians(rot_x), -np.radians(rot_y))
             print(f"Loaded STL file: {stl_datapath}, resolution: {resolution}")
             print(f"Density array shape: {density_array.shape}")
             return density_array
@@ -290,6 +295,8 @@ def _():
                                     [0, 0, axis_length]]) # Z-axis
         x_stack, y_stack, z_stack = apply_rotation(orig_axis_coordstack[:, 0], orig_axis_coordstack[:, 1], orig_axis_coordstack[:, 2],
                                                    -np.radians(input.rot_x()), -np.radians(input.rot_y()), -np.radians(input.rot_z()))
+
+        # TODO: Fix the orientation of the rotated axes, currently they don't align with the density plot when rotation is applied. This is likely due to the order of rotations or the direction of rotation angles.
 
         density_plot.widget.update_traces(selector=dict(type="isosurface"),
             x=X.flatten(), y=Y.flatten(), z=Z.flatten(),
