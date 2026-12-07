@@ -45,11 +45,17 @@ for file_path in sorted(Path("docs").glob("**/app.md")):
             target_shinypath = Path(str(base_shinypath) +  '_' + str(subdirparts[0]))
 
         os.makedirs(Path("./site", target_shinypath), exist_ok=True)
-        _export.export(target_apppath, Path("./site"), subdir=target_shinypath, verbose=True, full_shinylive=True)
+        _export.export(target_apppath, Path("./site"), subdir=target_shinypath, verbose=True, full_shinylive=False)
 
         # Copy source code incase the embed_code macro is used
         # shutil.copyfile(app_path, Path("./site", target_shinypath, "app.py"))
 
-        for file_name in os.listdir(target_apppath):
-            print(f"Copying {Path(target_apppath, file_name)} to {Path('./site', target_shinypath, file_name)}")
-            shutil.copyfile(Path(target_apppath, file_name), Path("./site", target_shinypath, file_name))
+        for source_path in sorted(Path(target_apppath).iterdir()):
+            # App directories can contain generated folders such as
+            # ``__pycache__``. Only source files belong in the exported app.
+            if not source_path.is_file():
+                continue
+
+            target_path = Path("./site", target_shinypath, source_path.name)
+            print(f"Copying {source_path} to {target_path}")
+            shutil.copyfile(source_path, target_path)
