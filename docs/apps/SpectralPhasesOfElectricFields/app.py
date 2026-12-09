@@ -20,6 +20,7 @@ app_ui = ui.page_sidebar(
         ui.h4("Visualization"),
         ui.input_checkbox("scale_components", "Scale plane waves by A(ω)", True),
         ui.input_checkbox("color_components", "Color wave components", True),
+        ui.input_checkbox("show_phase", "Show spectral phase φ(ω)", False),
         ui.input_slider("n_components", "Number of plane waves", 1, 63, 31, step=2),
         ui.input_slider("wave_amp", "Plane wave amplitude", 0.1, 1, 0.3, step=0.1),
         ui.input_dark_mode(id="dark_mode"),
@@ -47,7 +48,7 @@ def server(input, output, session):
     @render_widget
     def plots():
         amplitude, phase = spectrum()
-        field = np.trapz(amplitude[None, :] * np.cos(omega[None, :] * x[:, None] + phase[None, :]), omega, axis=1)
+        field = np.trapezoid(amplitude[None, :] * np.cos(omega[None, :] * x[:, None] + phase[None, :]), omega, axis=1)
         field /= np.max(np.abs(field))
         active = np.flatnonzero(amplitude > amplitude.max() * 0.01)
         if input.n_components() == 1:
@@ -71,6 +72,13 @@ def server(input, output, session):
             fig.add_trace(go.Scatter(x=x, y=omega[idx] + input.wave_amp() * wave, mode="lines", line=dict(color=colors[i], width=1.5), name=f"ω = {omega[idx]:.2f}", legendgroup="components"), row=2, col=1)
 
         fig.add_trace(go.Scatter(x=amplitude, y=omega, mode="lines", name="A(ω)", line=dict(color="#1769aa", width=3), xaxis="x3", yaxis="y2"))
+        if input.show_phase():
+            phase_color = "#cf3985"
+            fig.add_trace(go.Scatter(x=phase, y=omega, mode="lines", name="φ(ω)", line=dict(color=phase_color, width=2), xaxis="x4", yaxis="y2"))
+            fig.update_layout(
+                xaxis4=dict(title="φ(ω) [rad]", overlaying="x3", side="top", anchor="y2",
+                            color=phase_color, nticks=4, showgrid=False, zeroline=False),
+            )
         fig.update_layout(
             template=theme(),
             height=960,
