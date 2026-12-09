@@ -92,7 +92,6 @@ def server(input, output, session):
                 color=phase_color, nticks=4, showgrid=False, zeroline=False,
                 range=[-1, 1], fixedrange=True, visible=False,
             ),
-            # The integral of the full Gaussian bounds |E(x)| by √(2π)σ < 4.
             yaxis=dict(title="Field amplitude (arb. units)", range=[-4, 4]),
             yaxis2=dict(title="Angular frequency ω", range=[0, 12.0], zeroline=True),
             hovermode=False,
