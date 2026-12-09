@@ -30,16 +30,16 @@ and each frequency is assigned the spectral phase
 \varphi(\omega) = \varphi_0 + (\omega - \omega_0)\varphi_1 + \frac{1}{2}(\omega - \omega_0)^2\varphi_2.
 \]
 
-The upper panel shows the resulting field in position space. It is calculated
-from the positive-frequency spectrum as
+The upper panel shows the resulting field in position space.
+It is calculated from the positive-frequency spectrum as
 
 \[
-E(x) \propto \int_0^{12} A(\omega)
+E(x) = \int_0^{12} A(\omega)
 \cos\!\bigl(\omega x+\varphi(\omega)\bigr)\,d\omega,
 \]
 
-and is normalized to unit peak amplitude. The lower panel displays the
-individual plane-wave components as oscillations around their angular
-frequencies. The curve at the right shows the spectral amplitude \(A(\omega)\).
+in arbitrary units.
+The lower panel displays the individual plane-wave components as oscillations around their angular frequencies.
+The panel at the right shows the spectral amplitude \(A(\omega)\) and the spectral phase \(\varphi(\omega)\).
 
 {{embed_app("100%", "1100px")}}
