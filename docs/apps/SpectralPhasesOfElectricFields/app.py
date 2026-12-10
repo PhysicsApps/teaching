@@ -22,6 +22,7 @@ app_ui = ui.page_sidebar(
         ui.hr(),
         ui.h4("Visualization"),
         ui.input_checkbox("scale_components", "Scale plane waves by A(ω)", True),
+        ui.input_checkbox("scale_alpha", "Scale transparency by A(ω)", True),
         ui.input_checkbox("color_components", "Color wave components", True),
         ui.input_checkbox("show_phase", "Show spectral phase φ(ω)", True),
         ui.input_slider("n_components", "Number of plane waves", 1, MAX_COMPONENTS, 31, step=2),
@@ -116,11 +117,18 @@ def server(input, output, session):
             indices = np.unique(np.linspace(active[0], active[-1], count, dtype=int))
 
         frequencies = omega[indices]
-        alphas = 0.22 + 0.78 * amplitude[indices] / peak
+        alphas = (
+            0.22 + 0.78 * amplitude[indices] / peak
+            if input.scale_alpha()
+            else np.full_like(frequencies, 1.0, dtype=float)
+        )
         if input.color_components():
             colors = [
                 color.replace("rgb(", "rgba(").replace(")", f",{alpha:.2f})")
-                for color, alpha in zip(sample_colorscale("Plasma", frequencies / 12.0), alphas)
+                for color, alpha in zip(
+                    sample_colorscale("Plasma", (frequencies / 12.0).tolist()),
+                    alphas,
+                )
             ]
         else:
             colors = [f"rgba(23,105,170,{alpha:.2f})" for alpha in alphas]
@@ -129,7 +137,7 @@ def server(input, output, session):
             amplitude[indices] if input.scale_components() else np.ones_like(frequencies)
         )
         waves = frequencies[:, None] + heights[:, None] * np.cos(
-            frequencies[:, None] * x + phase[indices][:, None]
+            frequencies[:, None] * x + phase[indices, None]
         )
         field = electric_field()
         show_phase = input.show_phase()
