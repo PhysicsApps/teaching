@@ -126,7 +126,7 @@ def server(input, output, session):
             colors = [
                 color.replace("rgb(", "rgba(").replace(")", f",{alpha:.2f})")
                 for color, alpha in zip(
-                    sample_colorscale("Plasma", (frequencies / 12.0).tolist()),
+                    sample_colorscale("Plasma", frequencies / 12.0),
                     alphas,
                 )
             ]
@@ -145,16 +145,16 @@ def server(input, output, session):
         template = "plotly_dark" if input.dark_mode() == "dark" else "plotly_white"
 
         with fig.batch_update():
-            field_trace.y = field
-            spectrum_trace.x = amplitude
-            phase_trace.x = phase
+            field_trace.y = field.tolist()
+            spectrum_trace.x = amplitude.tolist()
+            phase_trace.x = phase.tolist()
             phase_trace.visible = show_phase
             fig.layout.xaxis4.visible = show_phase
             fig.layout.xaxis4.range = [-phase_limit, phase_limit]
             fig.layout.template = template
             for trace, frequency, wave, color in zip(components, frequencies, waves, colors):
                 trace.name = f"ω = {frequency:.2f}"
-                trace.y = wave
+                trace.y = wave.tolist()
                 trace.line.color = color
                 trace.visible = True
             for trace in components[len(indices):]:
