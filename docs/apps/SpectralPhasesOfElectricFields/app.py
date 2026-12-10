@@ -61,24 +61,24 @@ def server(input, output, session):
     def plots():
         fig = make_subplots(rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.08)
         fig.add_trace(
-            go.Scatter(x=x, mode="lines", name="E(x)", line=dict(color="#1769aa", width=3)),
+            go.Scatter(x=x.tolist(), mode="lines", name="E(x)", line=dict(color="#1769aa", width=3)),
             row=1,
             col=1,
         )
         fig.add_traces([
             go.Scatter(
-                x=x, mode="lines", line=dict(width=1.5), legendgroup="components",
+                x=x.tolist(), mode="lines", line=dict(width=1.5), legendgroup="components",
                 xaxis="x2", yaxis="y2", visible=False,
             )
             for _ in range(MAX_COMPONENTS)
         ])
         fig.add_trace(go.Scatter(
-            y=omega, mode="lines", name="A(ω)", line=dict(color="#1769aa", width=3),
+            y=omega.tolist(), mode="lines", name="A(ω)", line=dict(color="#1769aa", width=3),
             xaxis="x3", yaxis="y2",
         ))
         phase_color = "#cf3985"
         fig.add_trace(go.Scatter(
-            y=omega, mode="lines", name="φ(ω)", line=dict(color=phase_color, width=2),
+            y=omega.tolist(), mode="lines", name="φ(ω)", line=dict(color=phase_color, width=2),
             xaxis="x4", yaxis="y2", visible=False,
         ))
         fig.update_layout(
