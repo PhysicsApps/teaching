@@ -129,7 +129,7 @@ def server(input, output, session):
             amplitude[indices] if input.scale_components() else np.ones_like(frequencies)
         )
         waves = frequencies[:, None] + heights[:, None] * np.cos(
-            frequencies[:, None] * x + phase[indices, None]
+            frequencies[:, None] * x + phase[indices][:, None]
         )
         field = electric_field()
         show_phase = input.show_phase()
